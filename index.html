@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Real-time ECG Prediction</title>
+<style>
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #1e293b;
+    color: #cbd5e1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+    min-height: 100vh;
+  }
+  .card {
+    background: #334155;
+    padding: 30px 40px;
+    border-radius: 12px;
+    box-shadow: 0 12px 24px rgba(0,0,0,0.5);
+    max-width: 400px;
+    width: 100%;
+    text-align: center;
+  }
+  h1 {
+    color: #f8fafc;
+    margin-bottom: 20px;
+  }
+  #prediction {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: #34d399; /* green */
+  }
+  #confidence {
+    font-size: 1.2rem;
+    margin-bottom: 15px;
+  }
+  #status {
+    color: #94a3b8;
+    font-size: 0.9rem;
+  }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>ECG Prediction Dashboard</h1>
+    <div id="prediction">Loading latest prediction...</div>
+    <div id="confidence"></div>
+    <div id="status"></div>
+  </div>
+
+  <script>
+    async function fetchPrediction() {
+      try {
+        const res = await fetch('/latest_prediction');
+        if (!res.ok) throw new Error('No data yet');
+        const data = await res.json();
+        if (data.error) {
+          document.getElementById('prediction').innerText = `Error: ${data.error}`;
+          document.getElementById('confidence').innerText = '';
+          document.getElementById('status').innerText = '';
+        } else {
+          document.getElementById('prediction').innerText = `Prediction: ${data.prediction}`;
+          document.getElementById('confidence').innerText = `Confidence: ${(data.probability*100).toFixed(2)}%`;
+          document.getElementById('status').innerText = `Last updated: ${new Date().toLocaleTimeString()}`;
+        }
+      } catch (e) {
+        document.getElementById('prediction').innerText = 'Waiting for prediction data...';
+        document.getElementById('confidence').innerText = '';
+        document.getElementById('status').innerText = '';
+      }
+    }
+
+    fetchPrediction();
+    setInterval(fetchPrediction, 3000); // refresh every 3 seconds
+  </script>
+</body>
+</html>
